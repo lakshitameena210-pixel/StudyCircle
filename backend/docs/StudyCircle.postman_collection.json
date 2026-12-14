@@ -1,0 +1,413 @@
+{
+  "info": {
+    "name": "StudyCircle Collaborative Learning API",
+    "_postman_id": "a7d6c3a4-8c68-4f1b-9c31-studycircle-api",
+    "description": "Complete REST API collection for StudyCircle – Collaborative Learning Platform (Node.js + Express + MongoDB).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "groupId", "value": "" },
+    { "key": "messageId", "value": "" },
+    { "key": "resourceId", "value": "" },
+    { "key": "sessionId", "value": "" },
+    { "key": "goalId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Priya Nair\",\n  \"email\": \"priya.nair@campus.edu\",\n  \"password\": \"password123\",\n  \"college\": \"Anna University\",\n  \"course\": \"B.Tech Computer Science (CSE)\",\n  \"semester\": \"Semester 5\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login Student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aarav.mehta@campus.edu\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users & Profile",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users/me"
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Aarav Mehta\",\n  \"college\": \"National Institute of Technology\",\n  \"course\": \"B.Tech Computer Science (CSE)\",\n  \"semester\": \"Semester 5\",\n  \"bio\": \"Focusing on DSA, OS, and Computer Networks.\"\n}"
+            },
+            "url": "{{baseUrl}}/users/me"
+          }
+        },
+        {
+          "name": "Upload Avatar",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "avatar", "type": "file", "src": "" }]
+            },
+            "url": "{{baseUrl}}/users/me/avatar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Study Groups",
+      "item": [
+        {
+          "name": "Explore Public Groups",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/groups?search=&subject=All&course=All&semester=All&sort=recent"
+          }
+        },
+        {
+          "name": "Create Study Group",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Compilers & Automata Study Circle\",\n  \"subject\": \"Theory of Computation\",\n  \"course\": \"B.Tech Computer Science (CSE)\",\n  \"semester\": \"Semester 5\",\n  \"description\": \"Practicing DFA minimization, CFG simplifications, and LL(1) parsers.\",\n  \"rules\": [\"Share worked steps before group sessions.\"],\n  \"privacy\": \"Public\",\n  \"maxMembers\": 20\n}"
+            },
+            "url": "{{baseUrl}}/groups"
+          }
+        },
+        {
+          "name": "Get Groups Created By Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/groups/created"
+          }
+        },
+        {
+          "name": "Get Groups Joined By Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/groups/joined"
+          }
+        },
+        {
+          "name": "Get Group By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/groups/{{groupId}}"
+          }
+        },
+        {
+          "name": "Join Group",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/groups/{{groupId}}/join"
+          }
+        },
+        {
+          "name": "Leave Group",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/groups/{{groupId}}/leave"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Group Discussions",
+      "item": [
+        {
+          "name": "Get Messages for Group",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/messages/{{groupId}}"
+          }
+        },
+        {
+          "name": "Post Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Has everyone completed Unit 3 practice problems?\",\n  \"tag\": \"Discussion\"\n}"
+            },
+            "url": "{{baseUrl}}/messages/{{groupId}}"
+          }
+        },
+        {
+          "name": "Upvote Message",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/messages/{{messageId}}/upvote"
+          }
+        },
+        {
+          "name": "Remove Upvote",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/messages/{{messageId}}/upvote"
+          }
+        },
+        {
+          "name": "Delete Own Message",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/messages/{{messageId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Academic Resources",
+      "item": [
+        {
+          "name": "List & Search Resources",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/resources?search=&subject=All&fileType=All"
+          }
+        },
+        {
+          "name": "Upload Resource",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "Unit 4 Lecture Notes", "type": "text" },
+                { "key": "subject", "value": "Operating Systems", "type": "text" },
+                { "key": "course", "value": "B.Tech Computer Science (CSE)", "type": "text" },
+                { "key": "semester", "value": "Semester 5", "type": "text" },
+                { "key": "fileType", "value": "PDF", "type": "text" },
+                { "key": "description", "value": "Summary of paging and virtual memory.", "type": "text" },
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/resources"
+          }
+        },
+        {
+          "name": "Get Favourite Resources",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/resources/favourites"
+          }
+        },
+        {
+          "name": "Download Resource",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/resources/{{resourceId}}/download"
+          }
+        },
+        {
+          "name": "Add Favourite",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/resources/{{resourceId}}/favourite"
+          }
+        },
+        {
+          "name": "Remove Favourite",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/resources/{{resourceId}}/favourite"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Study Sessions",
+      "item": [
+        {
+          "name": "List Sessions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sessions"
+          }
+        },
+        {
+          "name": "Create Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"groupId\": \"{{groupId}}\",\n  \"title\": \"Unit 5 Mock Exam Review\",\n  \"date\": \"2026-12-20\",\n  \"time\": \"7:00 PM\",\n  \"durationMinutes\": 60,\n  \"mode\": \"Online · Video Room\"\n}"
+            },
+            "url": "{{baseUrl}}/sessions"
+          }
+        },
+        {
+          "name": "Get Sessions by Group",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sessions/group/{{groupId}}"
+          }
+        },
+        {
+          "name": "RSVP to Session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/sessions/{{sessionId}}/rsvp"
+          }
+        },
+        {
+          "name": "Cancel Session RSVP",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/sessions/{{sessionId}}/rsvp"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Study Progress & Goals",
+      "item": [
+        {
+          "name": "Get Progress Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/progress/summary"
+          }
+        },
+        {
+          "name": "Get Weekly Activity",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/progress/weekly"
+          }
+        },
+        {
+          "name": "Create Learning Goal",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Solve 15 Graph DP problems\",\n  \"subject\": \"Data Structures & Algorithms\",\n  \"targetHours\": 8,\n  \"dueDate\": \"2026-12-22\"\n}"
+            },
+            "url": "{{baseUrl}}/progress/goals"
+          }
+        },
+        {
+          "name": "Toggle Goal Completion",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/progress/goals/{{goalId}}/toggle"
+          }
+        },
+        {
+          "name": "Delete Goal",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/progress/goals/{{goalId}}"
+          }
+        },
+        {
+          "name": "Log Study Activity",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Data Structures & Algorithms\",\n  \"groupName\": \"DSA Circle\",\n  \"hours\": 2,\n  \"notes\": \"Completed shortest paths problem set.\"\n}"
+            },
+            "url": "{{baseUrl}}/progress/logs"
+          }
+        }
+      ]
+    }
+  ]
+}

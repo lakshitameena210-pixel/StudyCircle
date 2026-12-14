@@ -1,0 +1,6 @@
+{
+  "name": "StudyCircle",
+  "description": "Collaborative learning platform for college students to join study groups, share academic resources, discuss coursework, and track study progress.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
