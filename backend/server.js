@@ -62,8 +62,8 @@ const isMainModule =
 if (isMainModule) {
   connectDB()
     .then(() => {
-      app.listen(env.port, () => {
-        console.log(`StudyCircle API server running on http://localhost:${env.port}`);
+      app.listen(env.port, '0.0.0.0', () => {
+        console.log(`StudyCircle API server running on port ${env.port}`);
       });
     })
     .catch((err) => {
