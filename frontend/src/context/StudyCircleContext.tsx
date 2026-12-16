@@ -66,7 +66,7 @@ interface CreateSessionInput {
   date: string;
   time: string;
   durationMinutes: number;
-  mode: 'Online Â· Video Room' | 'Campus Library';
+  mode: 'Online Ã‚Â· Video Room' | 'Campus Library';
 }
 
 interface StudyCircleContextValue {
@@ -91,7 +91,7 @@ interface StudyCircleContextValue {
   loginAsDemo: () => void;
   signup: (input: SignupInput) => Promise<{ ok: boolean; error?: string }>;
   logout: () => void;
-  updateProfile: (updates: Partial<StudentProfile>) => void;
+  updateProfile: (updates: Partial<StudentProfile>) => Promise<void>;
   createGroup: (input: CreateGroupInput) => StudyGroup;
   joinGroup: (groupId: string) => boolean;
   leaveGroup: (groupId: string) => void;
@@ -290,31 +290,53 @@ export const StudyCircleProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setJustLoggedOut(false);
   };
 
-  const updateProfile = (updates: Partial<StudentProfile>) => {
+  const updateProfile = async (updates: Partial<StudentProfile>): Promise<void> => {
     if (!currentUser) return;
-    const updated = { ...currentUser, ...updates };
-    setCurrentUser(updated);
-    setRegisteredAccounts((prev) =>
-      prev.map((acc) => (acc.id === updated.id ? { ...acc, ...updates } : acc))
-    );
-    setGroups((prev) =>
-      prev.map((grp) => ({
-        ...grp,
-        members: grp.members.map((m) =>
-          m.id === updated.id
-            ? {
-                ...m,
-                name: updated.fullName,
-                course: updated.course,
-                semester: updated.semester,
-                college: updated.college,
-                avatarUrl: updated.avatarUrl,
-              }
-            : m
-        ),
-      }))
-    );
-    showToast('Profile details updated.');
+
+    try {
+      let updated: StudentProfile;
+      const token = localStorage.getItem('studycircle_token');
+
+      if (token) {
+        const response = await api.patch('/auth/me', updates);
+        updated = response.data.user;
+      } else {
+        updated = { ...currentUser, ...updates };
+      }
+
+      setCurrentUser(updated);
+
+      setRegisteredAccounts((prev) =>
+        prev.map((acc) =>
+          acc.id === updated.id ? { ...acc, ...updates } : acc
+        )
+      );
+
+      setGroups((prev) =>
+        prev.map((grp) => ({
+          ...grp,
+          members: grp.members.map((m) =>
+            m.id === updated.id
+              ? {
+                  ...m,
+                  name: updated.fullName,
+                  course: updated.course,
+                  semester: updated.semester,
+                  college: updated.college,
+                  avatarUrl: updated.avatarUrl,
+                }
+              : m
+          ),
+        }))
+      );
+
+      showToast('Profile details updated successfully.');
+    } catch (error: any) {
+      showToast(
+        error.response?.data?.message || 'Unable to update profile. Please try again.',
+        'error'
+      );
+    }
   };
 
   const createGroup = (input: CreateGroupInput): StudyGroup => {
@@ -483,7 +505,7 @@ export const StudyCircleProvider: React.FC<{ children: React.ReactNode }> = ({ c
       anchor.click();
       document.body.removeChild(anchor);
     } else {
-      const textBody = `${resource.title}\nSubject: ${resource.subject} (${resource.course} Â· ${resource.semester})\nUploaded by: ${resource.uploaderName} on ${resource.uploadDate}\n\n${resource.description}\n\n---\n\n${resource.previewContent}\n`;
+      const textBody = `${resource.title}\nSubject: ${resource.subject} (${resource.course} Ã‚Â· ${resource.semester})\nUploaded by: ${resource.uploaderName} on ${resource.uploadDate}\n\n${resource.description}\n\n---\n\n${resource.previewContent}\n`;
       const blob = new Blob([textBody], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       anchor.href = url;
@@ -515,7 +537,7 @@ export const StudyCircleProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
     setSessions((prev) => [newSession, ...prev]);
     setGroups((prev) => prev.map((g) =>
-      g.id === grp.id ? { ...g, nextSessionLabel: `${input.date} Â· ${input.time}` } : g
+      g.id === grp.id ? { ...g, nextSessionLabel: `${input.date} Ã‚Â· ${input.time}` } : g
     ));
     showToast(`Scheduled "${newSession.title}".`);
     return newSession;

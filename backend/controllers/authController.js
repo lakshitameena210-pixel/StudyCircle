@@ -88,6 +88,37 @@ export const getMe = asyncHandler(async (req, res) => {
   });
 });
 
+
+export const updateMe = asyncHandler(async (req, res) => {
+  if (req.body.fullName !== undefined) {
+    const value = asTrimmedString(req.body.fullName);
+    if (value.length < 2) {
+      throw new AppError('Full name must be at least 2 characters.', 400);
+    }
+    req.user.fullName = value;
+  }
+
+  if (req.body.college !== undefined) {
+    const value = asTrimmedString(req.body.college);
+    if (value.length < 2) {
+      throw new AppError('College name must be at least 2 characters.', 400);
+    }
+    req.user.college = value;
+  }
+
+  for (const field of ['course', 'semester', 'bio', 'avatarUrl']) {
+    if (req.body[field] !== undefined) {
+      req.user[field] = asTrimmedString(req.body[field]);
+    }
+  }
+
+  await req.user.save();
+
+  res.status(200).json({
+    success: true,
+    user: formatStudentProfile(req.user),
+  });
+});
 export const logout = asyncHandler(async (_req, res) => {
   res.status(200).json({
     success: true,
